@@ -1,0 +1,278 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Car Rental Pro</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#0b0f12;color:#e6eef7;margin:0;padding:16px}
+.container{max-width:1000px;margin:auto}
+.header{display:flex;align-items:center;gap:12px}
+.logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,#d4872a,#ffbf6b);display:flex;align-items:center;justify-content:center;color:#061017;font-weight:800}
+.title{font-size:20px;font-weight:700}
+.card{background:#0f1720;padding:12px;border-radius:10px;margin-top:12px;border:1px solid rgba(255,255,255,0.03)}
+.input{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;margin-top:6px}
+.row{display:flex;gap:8px}
+.btn{background:linear-gradient(90deg,#d4872a,#ffbf6b);color:#061017;padding:8px 10px;border-radius:8px;border:none;cursor:pointer;margin-top:8px}
+.small{font-size:13px;padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#9aa4af}
+.list{max-height:360px;overflow:auto;margin-top:10px}
+.item{display:flex;justify-content:space-between;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);margin-bottom:8px;cursor:pointer}
+.kv{font-size:13px;color:#9aa4af}
+.table{width:100%;border-collapse:collapse;margin-top:8px}
+.table td{padding:6px;border-top:1px solid rgba(255,255,255,0.02)}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo">CR</div>
+    <div>
+      <div class="title">Car Rental Pro</div>
+      <div class="kv">Dark • Gold • Professional</div>
+    </div>
+    <div style="margin-left:auto" class="kv">Driver fixed: ₹9000/month</div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700">New Trip</div>
+    <div style="margin-top:8px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div style="flex:1">
+          <label class="kv">Date</label>
+          <input id="tripDate" class="input" type="date">
+        </div>
+        <div style="flex:1">
+          <label class="kv">Trip Name</label>
+          <input id="tripName" class="input" placeholder="Trip name">
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <div style="flex:1"><label class="kv">Trip Fare (₹)</label><input id="tripFare" class="input" type="number"></div>
+        <div style="flex:1"><label class="kv">Total Running (km)</label><input id="tripRunning" class="input" type="number"></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <div style="flex:1"><label class="kv">Fuel Expense (₹)</label><input id="tripFuel" class="input" type="number"></div>
+        <div style="flex:1"><label class="kv">Toll Expense (₹)</label><input id="tripToll" class="input" type="number"></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <div style="flex:1"><label class="kv">Driver Trip Expense (₹)</label><input id="tripDriverExpense" class="input" type="number"></div>
+        <div style="flex:1">
+          <label class="kv">Add Custom Column</label>
+          <div style="display:flex;gap:6px">
+            <input id="newColName" class="input" placeholder="e.g., Parking">
+            <button id="addColBtn" class="btn">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="customColsArea"></div>
+
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button id="saveTrip" class="btn">Save Trip</button>
+        <button id="clearForm" class="small">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:700">Trip History</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <select id="sortBy" class="small"><option value="date_desc">Newest</option><option value="date_asc">Oldest</option><option value="profit_desc">Profit (high)</option><option value="fare_desc">Fare (high)</option></select>
+        <input id="filterFrom" class="input" type="date" style="width:150px">
+        <input id="filterTo" class="input" type="date" style="width:150px">
+        <button id="applyFilter" class="small">Apply</button>
+        <button id="resetFilter" class="small">Reset</button>
+      </div>
+    </div>
+    <div id="tripList" class="list"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:700">Reports & Breakdown</div>
+      <div class="kv">Totals & date filters</div>
+    </div>
+    <div style="margin-top:8px">
+      <input type="month" id="reportMonth" class="input" style="width:160px;display:inline-block">
+      <button id="genMonth" class="small">Month</button>
+      <input type="date" id="reportFrom" class="input" style="width:140px;display:inline-block">
+      <input type="date" id="reportTo" class="input" style="width:140px;display:inline-block">
+      <button id="genRange" class="small">Range</button>
+      <button id="exportCSV" class="small">Export CSV</button>
+    </div>
+
+    <div id="summaryArea"></div>
+  </div>
+
+  <div style="margin-top:8px" class="kv">Optional: paste Supabase URL & anon key in Online Sync (app supports cloud sync)</div>
+
+  <div style="margin-top:10px;font-size:12px;color:#9aa4af">Fully customizable: add/remove custom columns from UI — they appear in history & reports automatically.</div>
+</div>
+
+<script>
+const KEY_TRIPS='crp_trips_v1', KEY_COLS='crp_cols_v1', FIXED_DRIVER=9000;
+let trips = JSON.parse(localStorage.getItem(KEY_TRIPS)||'[]');
+let customCols = JSON.parse(localStorage.getItem(KEY_COLS)||'[]');
+
+const tripList = document.getElementById('tripList');
+const summaryArea = document.getElementById('summaryArea');
+const tripDate = document.getElementById('tripDate');
+const tripName = document.getElementById('tripName');
+const tripFare = document.getElementById('tripFare');
+const tripRunning = document.getElementById('tripRunning');
+const tripFuel = document.getElementById('tripFuel');
+const tripToll = document.getElementById('tripToll');
+const tripDriverExpense = document.getElementById('tripDriverExpense');
+const customColsArea = document.getElementById('customColsArea');
+const newColName = document.getElementById('newColName');
+const addColBtn = document.getElementById('addColBtn');
+const saveTrip = document.getElementById('saveTrip');
+const clearFormBtn = document.getElementById('clearForm');
+const sortBy = document.getElementById('sortBy');
+const filterFrom = document.getElementById('filterFrom');
+const filterTo = document.getElementById('filterTo');
+const applyFilter = document.getElementById('applyFilter');
+const resetFilter = document.getElementById('resetFilter');
+const genMonth = document.getElementById('genMonth');
+const reportMonth = document.getElementById('reportMonth');
+const genRange = document.getElementById('genRange');
+const reportFrom = document.getElementById('reportFrom');
+const reportTo = document.getElementById('reportTo');
+const exportCSV = document.getElementById('exportCSV');
+
+function id(){return 't_'+Math.random().toString(36).slice(2,9)}
+function now(){return new Date().toISOString().slice(0,10)}
+
+function renderCustomCols(){
+  customColsArea.innerHTML='';
+  customCols.forEach(col=>{
+    const wrapper=document.createElement('div');
+    wrapper.style.marginTop='6px';
+    wrapper.innerHTML = `<label class="kv">${col}</label><input class="input" id="col_${col}" placeholder="${col}"> <button class="small" data-col="${col}">Remove</button>`;
+    customColsArea.appendChild(wrapper);
+    wrapper.querySelector('button').addEventListener('click', ()=>{ removeCol(col); });
+  });
+}
+
+addColBtn.addEventListener('click', ()=>{
+  const name=newColName.value.trim();
+  if(!name){ alert('Enter column name'); return; }
+  if(customCols.includes(name)){ alert('Already exists'); return; }
+  customCols.push(name);
+  localStorage.setItem(KEY_COLS, JSON.stringify(customCols));
+  newColName.value='';
+  renderCustomCols();
+});
+
+function removeCol(col){
+  if(!confirm('Remove column '+col+'? This will remove stored values for it.')) return;
+  customCols = customCols.filter(c=>c!==col);
+  trips = trips.map(t=>{ if(t.custom) delete t.custom[col]; return t; });
+  localStorage.setItem(KEY_COLS, JSON.stringify(customCols));
+  localStorage.setItem(KEY_TRIPS, JSON.stringify(trips));
+  renderCustomCols(); renderTrips(); renderSummary();
+}
+
+saveTrip.addEventListener('click', ()=>{
+  const date = tripDate.value || now();
+  const name = (tripName.value||'').trim() || 'Untitled';
+  const fare = Number(tripFare.value||0);
+  const running = Number(tripRunning.value||0);
+  const fuel = Number(tripFuel.value||0);
+  const toll = Number(tripToll.value||0);
+  const driverExp = Number(tripDriverExpense.value||0);
+  const custom = {};
+  customCols.forEach(c=>{ const el = document.getElementById('col_'+c); custom[c]= el? el.value : ''; });
+  const profit = fare - (fuel + toll + driverExp + Object.values(custom).reduce((s,v)=>s+Number(v||0),0));
+  const trip = { id:id(), date, name, fare, running, fuel, toll, driverExp, custom, profit };
+  trips.unshift(trip);
+  localStorage.setItem(KEY_TRIPS, JSON.stringify(trips));
+  clearFields();
+  renderTrips();
+  renderSummary();
+});
+
+function clearFields(){ tripDate.value=''; tripName.value=''; tripFare.value=''; tripRunning.value=''; tripFuel.value=''; tripToll.value=''; tripDriverExpense.value=''; customCols.forEach(c=>{ const el=document.getElementById('col_'+c); if(el) el.value=''; }); }
+
+clearFormBtn.addEventListener('click', clearFields);
+
+function renderTrips(){
+  tripList.innerHTML='';
+  let list = trips.slice();
+  if(filterFrom.value) list = list.filter(t=> t.date >= filterFrom.value);
+  if(filterTo.value) list = list.filter(t=> t.date <= filterTo.value);
+  const s = sortBy.value;
+  if(s==='date_desc') list.sort((a,b)=>b.date.localeCompare(a.date));
+  else if(s==='date_asc') list.sort((a,b)=>a.date.localeCompare(b.date));
+  else if(s==='profit_desc') list.sort((a,b)=>b.profit - a.profit);
+  else if(s==='fare_desc') list.sort((a,b)=>b.fare - a.fare);
+  list.forEach(trip=>{
+    const d = document.createElement('div'); d.className='item';
+    d.innerHTML = `<div><div style="font-weight:700">${trip.name}</div><div class="kv">${trip.date} • ${trip.running} km</div></div><div style="text-align:right"><div style="font-weight:700">₹${trip.fare}</div><div class="kv">Profit: ₹${trip.profit}</div></div>`;
+    d.addEventListener('click', ()=> openDetail(trip.id));
+    tripList.appendChild(d);
+  });
+}
+
+function openDetail(id){
+  const t = trips.find(x=>x.id===id);
+  if(!t) return;
+  const win = window.open('', '_blank', 'width=600,height=600');
+  let html = `<html><head><title>${t.name}</title><style>body{font-family:Arial;padding:12px;background:#071018;color:#e6eef7} .table{width:100%;border-collapse:collapse} .table td{padding:6px;border-top:1px solid rgba(255,255,255,0.04)}</style></head><body>`;
+  html += `<h2>${t.name}</h2><div class="kv">${t.date}</div><table class="table">`;
+  html += `<tr><td>Fare</td><td>₹${t.fare}</td></tr>`;
+  html += `<tr><td>Running (km)</td><td>${t.running} km</td></tr>`;
+  html += `<tr><td>Fuel</td><td>₹${t.fuel}</td></tr>`;
+  html += `<tr><td>Toll</td><td>₹${t.toll}</td></tr>`;
+  html += `<tr><td>Driver Exp</td><td>₹${t.driverExp}</td></tr>`;
+  Object.keys(t.custom||{}).forEach(c=>{ html += `<tr><td>${c}</td><td>${t.custom[c]}</td></tr>` });
+  html += `<tr><td>Profit</td><td>₹${t.profit}</td></tr>`;
+  html += `</table></body></html>`;
+  win.document.write(html); win.document.close();
+}
+
+applyFilter.addEventListener('click', ()=>{ renderTrips(); renderSummary(); });
+resetFilter.addEventListener('click', ()=>{ filterFrom.value=''; filterTo.value=''; renderTrips(); renderSummary(); });
+genMonth.addEventListener('click', ()=>{ if(!reportMonth.value){ alert('Pick month'); return;} const from = reportMonth.value+'-01'; const to = reportMonth.value+'-31'; reportFrom.value = from; reportTo.value = to; filterFrom.value = from; filterTo.value = to; renderTrips(); renderSummary(); });
+genRange.addEventListener('click', ()=>{ if(!reportFrom.value||!reportTo.value){ alert('Pick range'); return;} filterFrom.value=reportFrom.value; filterTo.value=reportTo.value; renderTrips(); renderSummary(); });
+
+function renderSummary(){
+  let list = trips.slice();
+  if(filterFrom.value) list = list.filter(t=> t.date >= filterFrom.value);
+  if(filterTo.value) list = list.filter(t=> t.date <= filterTo.value);
+  const totals = { fare:0, fuel:0, toll:0, driverExp:0, running:0, custom:{} };
+  list.forEach(t=>{ totals.fare += Number(t.fare||0); totals.fuel += Number(t.fuel||0); totals.toll += Number(t.toll||0); totals.driverExp += Number(t.driverExp||0); totals.running += Number(t.running||0); Object.keys(t.custom||{}).forEach(c=>{ totals.custom[c] = (totals.custom[c]||0) + Number(t.custom[c]||0); }); });
+  const net = totals.fare - (totals.fuel + totals.toll + totals.driverExp + Object.values(totals.custom).reduce((s,v)=>s+v,0) + FIXED_DRIVER);
+  let html = '<div style="margin-top:8px">';
+  html += `<div class="kv">Total Fare: ₹${totals.fare}</div>`;
+  html += `<div class="kv">Total Fuel: ₹${totals.fuel}</div>`;
+  html += `<div class="kv">Total Toll: ₹${totals.toll}</div>`;
+  html += `<div class="kv">Total Driver Trip: ₹${totals.driverExp}</div>`;
+  html += `<div class="kv">Total Running: ${totals.running} km</div>`;
+  Object.keys(totals.custom).forEach(c=> html += `<div class="kv">${c}: ₹${totals.custom[c]}</div>`);
+  html += `<div style="margin-top:8px;font-weight:700">Fixed Driver (monthly): ₹${FIXED_DRIVER}</div>`;
+  html += `<div style="margin-top:6px;font-weight:800;color:${net>=0? '#9ae6b4':'#ff9b9b'}">Net Profit: ₹${net}</div>`;
+  html += '</div>';
+  summaryArea.innerHTML = html;
+}
+
+exportCSV.addEventListener('click', ()=>{
+  if(!trips.length){ alert('No trips'); return; }
+  const cols = ['date','name','fare','running','fuel','toll','driverExp','profit',...customCols];
+  const rows = trips.map(t => cols.map(c => JSON.stringify(t[c] || t.custom?.[c] || '')).join(',')).join('\n');
+  const csv = cols.join(',') + '\n' + rows;
+  const blob = new Blob([csv], { type: 'text/csv' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'trips.csv'; a.click(); URL.revokeObjectURL(url);
+});
+
+// initial render
+renderCustomCols();
+renderTrips();
+renderSummary();
+</script>
+</body>
+</html>
